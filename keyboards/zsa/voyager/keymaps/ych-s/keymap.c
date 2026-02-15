@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include QMK_KEYBOARD_H
 #include "version.h"
 #define MOON_LED_LEVEL LED_LEVEL
@@ -75,6 +76,7 @@ const uint16_t PROGMEM combo8[] = { KC_7, KC_U, COMBO_END};
 const uint16_t PROGMEM combo9[] = { KC_8, KC_I, COMBO_END};
 const uint16_t PROGMEM combo10[] = { KC_9, KC_O, COMBO_END};
 const uint16_t PROGMEM combo11[] = { KC_0, KC_P, COMBO_END};
+const uint16_t PROGMEM combo_cordal_cmdtab[] = {LT(1, KC_ENTER), KC_B, COMBO_END};
 
 combo_t key_combos[COMBO_COUNT] = {
     COMBO(combo0, KC_F11),
@@ -89,6 +91,7 @@ combo_t key_combos[COMBO_COUNT] = {
     COMBO(combo9, KC_F8),
     COMBO(combo10, KC_F9),
     COMBO(combo11, KC_F10),
+    COMBO(combo_cordal_cmdtab, ALT_TAB)
 };
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
