@@ -5,10 +5,15 @@
 #define ZSA_SAFE_RANGE SAFE_RANGE
 #endif
 
+// super alt tab
+bool is_alt_tab_active = false;
+uint16_t alt_tab_timer = 0;
+
 enum custom_keycodes {
   RGB_SLD = ZSA_SAFE_RANGE,
   MAC_LOCK,
   DRAG_SCROLL,
+  ALT_TAB, // super alt tab
 };
 
 
@@ -31,7 +36,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,                                          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,
     KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,                                          KC_NO,          KC_PGDN,        KC_PAGE_UP,     KC_LBRC,        KC_RBRC,        KC_NO,
     KC_NO,          KC_LEFT_CTRL,   KC_LEFT_ALT,    KC_LEFT_GUI,    KC_LEFT_SHIFT,  KC_NO,                                          DUAL_FUNC_1,    KC_DOWN,        KC_UP,          DUAL_FUNC_2,    KC_NO,          KC_NO,
-    QK_LLCK,        KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,                                          DUAL_FUNC_3,    KC_LEFT,        KC_DOWN,        KC_RIGHT,       DUAL_FUNC_4,    KC_NO,
+    ALT_TAB,        KC_NO,          KC_NO,          KC_NO,          KC_NO,          KC_NO,                                          DUAL_FUNC_3,    KC_LEFT,        KC_DOWN,        KC_RIGHT,       DUAL_FUNC_4,    KC_NO,
                                                     KC_TRANSPARENT, MAC_LOCK,                                       KC_TRANSPARENT, KC_NO
   ),
   [2] = LAYOUT_voyager(
@@ -295,6 +300,28 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         rgblight_mode(1);
       }
       return false;
+    case ALT_TAB:
+      if (record->event.pressed) {
+        if (!is_alt_tab_active) {
+          is_alt_tab_active = true;
+          register_code(KC_LCMD);
+        }
+        alt_tab_timer = timer_read();
+        register_code(KC_TAB);
+      } else {
+        unregister_code(KC_TAB);
+      }
+      break;
   }
   return true;
+}
+
+// The very important timer for super alt tab.
+void matrix_scan_user(void) {
+  if (is_alt_tab_active) {
+    if (timer_elapsed(alt_tab_timer) > 1000) {
+      unregister_code(KC_LCMD);
+      is_alt_tab_active = false;
+    }
+  }
 }
